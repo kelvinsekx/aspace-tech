@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aspace Life Tech</title>
+  </head>
+  <body>
+    <h2>List All Posts</h2>
+    <div id="allPosts"></div>
+    <hr />
+    <h2>Single post</h2>
+    <div id="singlePost"></div>
+    <hr />
+    <h2>Create post</h2>
+    <form id="form">
+      <input type="text" name="body" id="body" placeholder="body" />
+      <input type="text" name="title" id="title" placeholder="title" />
+      <input type="text" name="userId" id="userId" placeholder="userId" />
+      <button type="submit" value="saveAsCopy">Submit</button>
+    </form>
+    <hr />
+    <h2 style="display: flex; gap: 10px; align-items: center">
+      <span>Update post</span>
+      <span id="selectedPpost"></span>
+    </h2>
+    <form id="updateForm">
+      <input type="text" name="body" id="updateForm-body" />
+      <input type="text" name="title" id="updateForm-title" />
+      <input type="text" name="id" id="updateForm-id" />
+      <button type="submit" value="saveAsCopy">Submit</button>
+    </form>
+
+    <script>
+      const endpoint = "https://jsonplaceholder.typicode.com";
+      const listAllApi = `${endpoint}/posts`;
+      const fetchPost = `${endpoint}/posts/:id`;
+
+      let allPosts;
+      let singlePost;
+
+      const allPostsV = async () => {
+        await fetch("https://jsonplaceholder.typicode.com/posts")
+          .then((response) => response.json())
+          .then((json) => {
+            json = json.slice(0, 3);
+            const divForAllPosts = document.getElementById("allPosts");
+
+            for (item of json) {
+              const whatever = divForAllPosts.innerHTML;
+              divForAllPosts.innerHTML =
+                whatever +
+                `\n<div style="cursor: pointer; ">
+                    <span id="post-item${item.id}" onClick='singlePostV(${item.id})')">${item.title}</span>
+                    <button onClick='deletePostV(${item.id})'>delete</button>
+                </div>`;
+            }
+          });
+      };
+
+      const singlePostV = async (id) => {
+        await fetch("https://jsonplaceholder.typicode.com/posts/" + id)
+          .then((response) => response.json())
+          .then((json) => {
+            const divForSinglePost = document.getElementById("singlePost");
+            divForSinglePost.innerHTML = `<div>
+                      <p>${json.title}</p>
+                  </div>`;
+
+            const divForSelectedPost = document.getElementById("selectedPpost");
+            divForSelectedPost.innerHTML = `<div>
+                      <p>${json.id}</p>
+                  </div>`;
+
+            const inputbody = document.getElementById("updateForm-body");
+            const inputtitle = document.getElementById("updateForm-title");
+            const inputid = document.getElementById("updateForm-id");
+
+            inputbody.value = JSON.stringify(json.body);
+            inputtitle.value = JSON.stringify(json.title);
+            inputid.value = JSON.stringify(json.id);
+          });
+      };
+
+      const createPostV = async (body) => {
+        await fetch("https://jsonplaceholder.typicode.com/posts", {
+          method: "POST",
+          headers: {
+            "Content-type": "application/json; charset=UTF-8",
+          },
+          body: JSON.stringify(body),
+        })
+          .then((response) => response.json())
+          .then((json) => {});
+      };
+
+      const upatePostV = async (id, body) => {
+        await fetch("https://jsonplaceholder.typicode.com/posts/" + id, {
+          method: "PUT",
+          headers: {
+            "Content-type": "application/json; charset=UTF-8",
+          },
+          body: JSON.stringify(body),
+        })
+          .then((response) => response.json())
+          .then((json) => {});
+      };
+
+      const deletePostV = async (id) => {
+        await fetch("https://jsonplaceholder.typicode.com/posts/" + id, {
+          method: "DELETE",
+        })
+          .then((response) => response.json())
+          .then((json) => console.log(json));
+      };
+
+      const form = document.getElementById("form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inputBody = document.getElementById("body");
+        console.log(inputBody.nodeValue);
+
+        const formData = new FormData(form);
+        const submitter = document.querySelector("button[value=save]");
+
+        let fValuen = [];
+        for (const [key, value] of formData) {
+          fValuen.push(value);
+        }
+
+        const [body, title, userId] = fValuen;
+
+        createPostV({
+          body,
+          title,
+          userId,
+        });
+      });
+
+      const updateForm = document.getElementById("updateForm");
+      updateForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const inputbody = document.getElementById("updateForm-body");
+        const inputtitle = document.getElementById("updateForm-title");
+        const inputid = document.getElementById("updateForm-id");
+
+        const formData = new FormData(updateForm);
+
+        let fValuen = [];
+        for (const [key, value] of formData) {
+          console.log({ key, value });
+          fValuen.push(value);
+        }
+
+        const [body, title, id] = fValuen;
+
+        upatePostV(1, {
+          body,
+          title,
+          id,
+        });
+      });
+
+      allPostsV();
+      //   singlePostV(1);
+      //   createPostV({
+      //     body: "Hello world",
+      //     title: "This life is a world",
+      //     userId: 9,
+      //   });
+      //   upatePostV(1, {
+      //     body: "quia et suscipiecto",
+      //     id: 1,
+      //     title: "Life at Aspace",
+      //     userId: 1,
+      //   });
+      //   deletePostV(4);
+    </script>
+  </body>
+</html>
